@@ -7,6 +7,8 @@ import com.example.bibliotheque_backend.auth.token.RefreshToken;
 import com.example.bibliotheque_backend.auth.token.RefreshTokenService;
 import com.example.bibliotheque_backend.common.exception.BusinessException;
 import com.example.bibliotheque_backend.membre.Membre;
+import com.example.bibliotheque_backend.membre.MembreDTO;
+import com.example.bibliotheque_backend.membre.MembreMapper;
 import com.example.bibliotheque_backend.membre.MembreRepository;
 import com.example.bibliotheque_backend.membre.MembreService;
 import io.github.bucket4j.Bucket;
@@ -29,7 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 @Slf4j
 @CrossOrigin(origins = "http://localhost:3000")
@@ -43,6 +45,7 @@ public class AuthRestController {
     private final LoginAttemptService loginAttemptService;
     private final MembreService membreService;
     private final MembreRepository membreRepository;
+    private final MembreMapper membreMapper;
     private final Bucket loginBucket;
 
     @PostMapping("/login")
@@ -142,7 +145,7 @@ public class AuthRestController {
 
         try {
             // Créer le membre associé
-            Membre membre = Membre.builder()
+            MembreDTO membreDTO = MembreDTO.builder()
                     .nom(request.getNom())
                     .prenom(request.getPrenom())
                     .email(request.getEmail())
@@ -151,17 +154,17 @@ public class AuthRestController {
                     .actif(true)
                     .build();
 
-            membre = membreService.createMembre(membre);
+            membreDTO = membreService.createMembre(membreDTO);
 
-            // Créer l'utilisateur
+// Créer l'utilisateur
             User user = User.builder()
                     .email(request.getEmail())
                     .password(passwordEncoder.encode(request.getPassword()))
-                    .role(request.getRole() != null ? request.getRole() : User.Role.MEMBRE)
+                    .role(request.getRole() != null ? User.Role.valueOf(request.getRole()) : User.Role.MEMBRE)
                     .actif(true)
                     .locked(false)
                     .failedAttempts(0)
-                    .membre(membre)
+                    .membre(membreMapper.toEntity(membreDTO))
                     .build();
 
             userRepository.save(user);

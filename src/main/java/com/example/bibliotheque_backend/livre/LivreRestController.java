@@ -1,5 +1,7 @@
 package com.example.bibliotheque_backend.livre;
 
+import com.example.bibliotheque_backend.statistique.StatsDTO;
+import com.example.bibliotheque_backend.statistique.StatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -28,6 +30,7 @@ import java.util.List;
 public class LivreRestController {
 
     private final LivreService livreService;
+    private final StatsService statsService;
 
     @GetMapping
     @Operation(summary = "Récupérer tous les livres", description = "Retourne une liste paginée de tous les livres")
@@ -137,9 +140,20 @@ public class LivreRestController {
         return ResponseEntity.ok(livreService.countTotalLivres());
     }
 
-    @GetMapping("/count/disponibles")
+@GetMapping("/count/disponibles")
     @Operation(summary = "Compter le nombre de livres disponibles")
     public ResponseEntity<Long> countLivresDisponibles() {
         return ResponseEntity.ok(livreService.countLivresDisponibles());
+    }
+
+    @GetMapping("/populaires")
+    @Operation(summary = "Livres les plus populaires (les plus empruntés)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Liste des livres populaires récupérée avec succès"),
+            @ApiResponse(responseCode = "500", description = "Erreur interne du serveur", content = @Content)
+    })
+    public ResponseEntity<List<StatsDTO.LivreStatsDTO>> getLivresPopulaires(
+            @RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(statsService.getLivresLesPlusEmpruntes(limit));
     }
 }

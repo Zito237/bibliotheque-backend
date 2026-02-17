@@ -53,9 +53,9 @@ public class User implements UserDetails {
     @Column(name = "derniere_connexion")
     private LocalDateTime derniereConnexion;
 
-    @Column(name = "failed_attempts")
+    @Column(name = "failed_attempts", nullable = false)
     @Builder.Default
-    private Integer failedAttempts = 0;
+    private int failedAttempts = 0;
 
     @Column(name = "lock_time")
     private LocalDateTime lockTime;
@@ -127,5 +127,9 @@ public class User implements UserDetails {
     public void lock() {
         this.locked = true;
         this.lockTime = LocalDateTime.now();
+    }
+
+    public int getFailedAttempts() {
+        return failedAttempts;
     }
 }

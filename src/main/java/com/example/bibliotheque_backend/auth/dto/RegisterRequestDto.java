@@ -1,6 +1,8 @@
--package com.example.bibliotheque_backend.auth.dto;
+package com.example.bibliotheque_backend.auth.dto;
 
 import com.example.bibliotheque_backend.auth.User;
+import com.example.bibliotheque_backend.auth.User.Role;
+
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

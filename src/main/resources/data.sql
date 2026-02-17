@@ -60,20 +60,20 @@ INSERT INTO reservations (livre_id, membre_id, date_reservation, date_expiration
 -- Insertion des pénalités
 INSERT INTO penalites (emprunt_id, membre_id, montant, date_penalite, payee, date_paiement) VALUES
 (2, 2, 7.00, '2024-01-25', FALSE, NULL),
-(5, 5, 5.50, '2024-01-27', FALSE, NULL),
-(8, 8, 3.00, '2024-01-29', FALSE, NULL);-- Créer un admin
-INSERT INTO users (email, password, role, actif, locked) VALUES 
-('admin@bibliotheque.com', '$2a$10$XURPShQNCsLjp1ESc2laoObo9QZDhxz73hJPaEv7/cBha4pk0AgP.', 'ADMIN', TRUE, FALSE);
+(5, 5, 5.50, '2024-01-27', FALSE, NULL);
+-- Créer un admin
+INSERT INTO users (email, password, role, actif, locked, failed_attempts) VALUES 
+('admin@bibliotheque.com', '$2b$10$gPIgv7dJhCTJJ32EEIUr3OEyyLtsZhHoedAbqtrZmcizb3bdbJoRW', 'ADMIN', TRUE, FALSE, 0);
 
 -- Créer un bibliothécaire
-INSERT INTO users (email, password, role, actif, locked) VALUES 
-('biblio@bibliotheque.com', '$2a$10$XURPShQNCsLjp1ESc2laoObo9QZDhxz73hJPaEv7/cBha4pk0AgP.', 'BIBLIOTHECAIRE', TRUE, FALSE);
+INSERT INTO users (email, password, role, actif, locked, failed_attempts) VALUES 
+('biblio@bibliotheque.com', '$2b$10$gPIgv7dJhCTJJ32EEIUr3OEyyLtsZhHoedAbqtrZmcizb3bdbJoRW', 'BIBLIOTHECAIRE', TRUE, FALSE, 0);
 
 -- Associer des membres existants à des utilisateurs
 UPDATE users SET membre_id = 1 WHERE email = 'admin@bibliotheque.com';
 UPDATE users SET membre_id = 2 WHERE email = 'biblio@bibliotheque.com';
 
 -- Créer des utilisateurs pour les membres
-INSERT INTO users (email, password, role, actif, membre_id) 
-SELECT email, '$2a$10$XURPShQNCsLjp1ESc2laoObo9QZDhxz73hJPaEv7/cBha4pk0AgP.', 'MEMBRE', TRUE, id 
+INSERT INTO users (email, password, role, actif, membre_id, failed_attempts) 
+SELECT email, '$2b$10$gPIgv7dJhCTJJ32EEIUr3OEyyLtsZhHoedAbqtrZmcizb3bdbJoRW', 'MEMBRE', TRUE, id, 0 
 FROM membres WHERE id NOT IN (SELECT membre_id FROM users WHERE membre_id IS NOT NULL);

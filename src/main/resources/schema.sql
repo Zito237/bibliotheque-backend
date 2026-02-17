@@ -131,10 +131,12 @@ CREATE TABLE IF NOT EXISTS users (
     failed_attempts INT DEFAULT 0,
     lock_time TIMESTAMP NULL,
     membre_id BIGINT,
-    FOREIGN KEY (membre_id) REFERENCES membres(id) ON DELETE SET NULL,
-    INDEX idx_email (email),
-    INDEX idx_role (role)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    FOREIGN KEY (membre_id) REFERENCES membres(id) ON DELETE SET NULL
+);
+
+-- Indexes for users
+CREATE INDEX IF NOT EXISTS idx_email_users ON users (email);
+CREATE INDEX IF NOT EXISTS idx_role_users ON users (role);
 
 -- Table: refresh_tokens
 CREATE TABLE IF NOT EXISTS refresh_tokens (
@@ -146,10 +148,12 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
     device_info VARCHAR(255),
     ip_address VARCHAR(45),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_token (token),
-    INDEX idx_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Indexes for refresh_tokens
+CREATE INDEX IF NOT EXISTS idx_token_refresh ON refresh_tokens (token);
+CREATE INDEX IF NOT EXISTS idx_user_refresh ON refresh_tokens (user_id);
 
 -- Table: password_reset_tokens
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
@@ -159,10 +163,12 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
     expiry_date TIMESTAMP NOT NULL,
     used BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_token (token),
-    INDEX idx_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Indexes for password_reset_tokens
+CREATE INDEX IF NOT EXISTS idx_token_password ON password_reset_tokens (token);
+CREATE INDEX IF NOT EXISTS idx_user_password ON password_reset_tokens (user_id);
 
 -- Table: login_attempts
 CREATE TABLE IF NOT EXISTS login_attempts (
@@ -171,7 +177,9 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     ip_address VARCHAR(45),
     success BOOLEAN DEFAULT FALSE,
     attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    user_agent TEXT,
-    INDEX idx_email (email),
-    INDEX idx_time (attempt_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    user_agent TEXT
+);
+
+-- Indexes for login_attempts
+CREATE INDEX IF NOT EXISTS idx_email_login ON login_attempts (email);
+CREATE INDEX IF NOT EXISTS idx_time_login ON login_attempts (attempt_time);
